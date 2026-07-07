@@ -17,4 +17,11 @@
 
 以上，各自で直せそうなバグは片っ端から訂正していってください。
 
+
+【必殺技】
+
+git pull origin main --rebase
+
+git push origin main
+
 2026/07/07　21:50
