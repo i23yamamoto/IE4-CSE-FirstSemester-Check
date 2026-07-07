@@ -1,4 +1,5 @@
 //CSE Group:B Program
+//This program is for correcting code.
 #include "libs.h"       /* 前のmy3664hの内容は，libs/libs.hへ統合した */
 
 volatile int tma_flag=FALSE;
