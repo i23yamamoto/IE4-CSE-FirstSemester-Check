@@ -638,58 +638,58 @@ void do_mode3(UI_DATA* ud){
     //lcd_putstr(0,0,"MODE3 MUSIC");
     //lcd_putstr(0,1,"KEY=");
     //lcd_putdec(4,1,2,key_shift);
-
+ 
     //key_shift = 0;
-
+ 
     key_shift = 0;
-
+ 
     lcd_clear();
     lcd_putstr(0,0,"MODE3 MUSIC");
     lcd_putstr(0,1,"KEY=");
-
-if (key_shift == 0) {
-    lcd_putstr(4,1," 0");
-} else {
-    lcd_putdec(4,1,2,key_shift);
-}
-  }
-
-  switch(ud->sw){
-
-case KEY_SHORT_U:
-    if (key_shift < 12)
-        key_shift++;
-
-    lcd_putdec (4,1,2,key_shift);
-    break;
-
-case KEY_SHORT_D:
-    if (key_shift > 0)
-        key_shift--;
-
-    if (key_shift == 0){
-        lcd_putstr(4,1," 0");
+    
+    if(key_shift == 0){
+      lcd_putstr(4,1," 0");
     } else {
+      lcd_putdec(4,1,2,key_shift);
+    }
+  }
+  
+  switch(ud->sw){
+    case KEY_SHORT_U:
+    if(key_shift < 12)
+        key_shift++;
+ 
+    lcd_putdec(4,1,2,key_shift);
+    break;
+ 
+case KEY_SHORT_D:
+    if(key_shift > 0)
+        key_shift--;
+ 
+    if(key_shift == 0){
+        lcd_putstr(4,1," 0");
+    }
+    else{
         lcd_putdec(4,1,2,key_shift);
     }
     break;
-
+ 
 case KEY_SHORT_L:
-
+ 
     snd_play("CDEFEDC EFG^A_GFE C C C C !C!C!D!D!E!E!F!FEDC");
-
+ 
     break;
-
+ 
 case KEY_SHORT_R:
-
+ 
     snd_stop();
-
+ 
     break;
-
+ 
 case KEY_LONG_C:
-
+ 
     ud->mode=MODE_0;
-
+ 
     break;
   }
 }
