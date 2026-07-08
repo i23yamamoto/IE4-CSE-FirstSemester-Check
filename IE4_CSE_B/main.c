@@ -625,7 +625,7 @@ void do_mode2(UI_DATA* ud){
     ud->mode=MODE_0;
     break;
   case KEY_SHORT_R: /* 右短押しで時刻セットへ */
-    ud->mode = MODE_3;
+    ud->mode = MODE_9;
     break;
   }
 }
