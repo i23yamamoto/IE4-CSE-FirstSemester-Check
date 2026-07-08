@@ -855,7 +855,7 @@ void do_mode7(UI_DATA* ud){
     // 1. モード遷移時の初期化
     if (ud->prev_mode != ud->mode) {
         lcd_clear();
-        lcd_putstr(0, 0, "MODE4:BlackJack");
+        lcd_putstr(0, 0, "MODE7:BlackJack");
         srand(TCNTV);
         sum = 0;
         play = PLAY_ING;
@@ -920,7 +920,7 @@ void do_mode8(UI_DATA* ud){
     // モード遷移した瞬間に初期化
     if (ud->prev_mode != ud->mode) {
         lcd_clear();
-        lcd_putstr(0, 0, "MODE3:3minTimer");
+        lcd_putstr(0, 0, "MODE8:3minTimer");
         count = 0;
         ticount = 0;
     }
