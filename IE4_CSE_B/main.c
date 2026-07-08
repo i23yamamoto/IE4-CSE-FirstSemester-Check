@@ -984,11 +984,11 @@ void do_mode8(UI_DATA* ud){
 
 //taya 時刻設定
 void do_mode9(UI_DATA* ud){
-  static int editing=0; /* 0=時を編集, 1=分を編集 */
-  static int tmp_h, tmp_m;
+  static int editing=0; /* 0=時を編集, 1=分を編集, 2=秒を編集 */
+  static int tmp_h, tmp_m, tmp_s;
 
   if(ud->prev_mode != ud->mode){ /* 初回遷移 */
-    tmp_h = clock_h; tmp_m = clock_m;
+    tmp_h = clock_h; tmp_m = clock_m; tmp_s = clock_s;
     editing = 0;
     lcd_clear();
     lcd_putstr(0,0,"SET TIME");
@@ -997,19 +997,21 @@ void do_mode9(UI_DATA* ud){
   switch(ud->sw){
   case KEY_SHORT_U:
     if(editing==0){ tmp_h=(tmp_h+1)%24; }
-    else           { tmp_m=(tmp_m+1)%60; }
+    else if(editing==1){ tmp_m=(tmp_m+1)%60; }
+    else { tmp_s=(tmp_s+1)%60; }
     break;
   case KEY_SHORT_D:
     if(editing==0){ tmp_h=(tmp_h+23)%24; } /* -1の代わりに+23 */
-    else           { tmp_m=(tmp_m+59)%60; }
+    else if(editing==1){ tmp_m=(tmp_m+59)%60; }
+    else { tmp_s=(tmp_s+59)%60; }
     break;
-  case KEY_SHORT_L: /* 左右で時/分の切り替え */
+  case KEY_SHORT_L: /* 左右で時/分/秒の切り替え */
   case KEY_SHORT_R:
-    editing = 1 - editing;
+    editing = (editing+1)%3;
     break;
   case KEY_LONG_C: /* 中央長押しで確定 */
     DI(); /* 割り込み禁止中に書き込む */
-    clock_h=tmp_h; clock_m=tmp_m; clock_s=0;
+    clock_h=tmp_h; clock_m=tmp_m; clock_s=tmp_s;
     EI();
     ud->mode = MODE_2;
     break;
@@ -1017,14 +1019,18 @@ void do_mode9(UI_DATA* ud){
 
   /* 下段にプレビュー表示（常時更新）*/
   {
-    char buf[6];
+    char buf[9];
     buf[0]='0'+tmp_h/10; buf[1]='0'+tmp_h%10;
     buf[2]=':'; buf[3]='0'+tmp_m/10; buf[4]='0'+tmp_m%10;
-    buf[5]='\0';
+    buf[5]=':'; buf[6]='0'+tmp_s/10; buf[7]='0'+tmp_s%10;
+    buf[8]='\0';
     lcd_putstr(0,1,buf);
-    lcd_putstr(7,1, editing==0 ? "< H" : "< M");
+    if(editing==0){ lcd_putstr(9,1,"<H"); }
+    else if(editing==1){ lcd_putstr(9,1,"<M"); }
+    else { lcd_putstr(9,1,"<S"); }
   }
 }
+
 //taya モグラ叩き
 void do_mode10(UI_DATA* ud){
   static int score=0;
@@ -1383,37 +1389,52 @@ unsigned long getrand(void){
 }
 //yamamoto 早押し
 void do_mode14(UI_DATA* ud){
-  //status=0 [Initialized], status=1 [Loading], status=2 [Ready], status=3 [Finish]
-  if(status == 0){
-    lcd_clear();
-    lcd_putstr(0,0,"Start?");
-  }
+    static int prev_status = -1; // 前回の状態を記憶しておく
+ 
+    if (ud->prev_mode != ud->mode || status != prev_status) {
+        lcd_clear();
+        switch(status) {
+            case 0:
+                lcd_putstr(0, 0, "Start?");
+                break;
+            case 1:
+                lcd_putstr(0, 0, "Ready...");
+                break;
+            case 3:
+                lcd_putstr(0, 0, "It took");
 
-  switch(ud->sw){    /*モード内でのキー入力別操作*/
-  case KEY_SHORT_C:
-    if(status == 0){
-      status = 1;
-      seed = timer_count;
-      rand_time = 1000 + (getrand() % 4001);
-      lcd_clear();
-      lcd_putstr(0,0,"Ready...");
-      mode3_count=0;
-    }
-    
-    else if(status == 2){
-      status = 3;
-      lcd_clear();
-      lcd_putstr(0,0,"It took");
-      lcd_putdec(7,0,4,mode3_count);
-      lcd_putstr(12,0,"[ms]");
-      mode3_fin=0;
-    }
-    break;
+                lcd_putdec(7, 0, 4, mode3_count);
 
-  case KEY_LONG_C:   /* 中央キーの長押し */
-    ud->mode=MODE_0; /* 次は，モード0に戻る */
-    break;
-  }
+                lcd_putstr(12, 0, "[ms]");
+
+                break;
+
+        }
+
+        prev_status = status; // 状態を更新
+
+    }
+    if (ud->prev_mode != ud->mode) {
+        status = 0;
+        mode3_count = 0;
+    }
+    switch(ud->sw){
+        case KEY_SHORT_C:
+            if(status == 0){
+                status = 1;
+                seed = timer_count;
+                rand_time = 1000 + (getrand() % 4001);
+                mode3_count = 0;
+            }
+            else if(status == 2){
+                status = 3;
+            }
+            break;
+        case KEY_LONG_C:
+            ud->mode = MODE_0;
+            break;
+    }
+
 
   if((status==1)&&(mode3_count > (rand_time))){
       status = 2;
@@ -1426,6 +1447,7 @@ void do_mode14(UI_DATA* ud){
         status = 0;
   }
 }
+
 
 //yamamoto じゃんけん
 void do_mode15(UI_DATA* ud){
